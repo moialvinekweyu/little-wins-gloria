@@ -9,26 +9,22 @@
   chatApp.hidden = false;
 
   const statusElement = document.getElementById("chat-status");
-  const authPanel = document.getElementById("chat-auth-panel");
+  const namePanel = document.getElementById("chat-auth-panel");
   const inbox = document.getElementById("chat-inbox");
-  const authForm = document.getElementById("chat-auth-form");
-  const authNameField = document.getElementById("chat-name-field");
-  const displayNameInput = document.getElementById("chat-display-name");
-  const emailInput = document.getElementById("chat-email");
-  const passwordInput = document.getElementById("chat-password");
-  const authSubmit = document.getElementById("chat-auth-submit");
-  const authModeButton = document.getElementById("chat-auth-mode");
-  const authSignOutButton = document.getElementById("chat-auth-sign-out");
+  const nameForm = document.getElementById("chat-name-form");
+  const nameInput = document.getElementById("chat-name-input");
   const messageList = document.getElementById("chat-message-list");
   const messageForm = document.getElementById("chat-message-form");
   const composeInput = document.getElementById("chat-compose");
   const sendMessageButton = document.getElementById("chat-send-message");
   const sendSurpriseButton = document.getElementById("chat-send-surprise");
+  const toast = document.getElementById("chat-toast");
   const messageById = new Map();
+  const displayNames = { alvine: "Alvine", kyla: "Kyla" };
   let supabaseClient;
-  let currentMember;
+  let currentName = "";
   let chatChannel;
-  let authMode = "signin";
+  let toastTimer;
 
   function setChatStatus(message, kind) {
     statusElement.textContent = message;
@@ -77,9 +73,9 @@
     }
 
     messages.forEach((message) => {
-      const isMine = currentMember && message.sender_id === currentMember.id;
-      const isSurprise = message.kind === "surprise";
       const row = document.createElement("div");
+      const isMine = message.sender_name === currentName;
+      const isSurprise = message.kind === "surprise";
       row.className = `chat-message${isMine ? " mine" : ""}${isSurprise ? " surprise" : ""}`;
       const bubble = document.createElement("article");
       bubble.className = "chat-bubble";
@@ -109,7 +105,16 @@
     messageList.scrollTop = messageList.scrollHeight;
   }
 
-  function rememberMessage(message) {
+  function showToast(message) {
+    window.clearTimeout(toastTimer);
+    toast.textContent = message;
+    toast.hidden = false;
+    toastTimer = window.setTimeout(() => {
+      toast.hidden = true;
+    }, 6500);
+  }
+
+  function rememberMessage(message, notify) {
     messageById.set(String(message.id), message);
     if (messageById.size > 100) {
       const oldest = Array.from(messageById.values())
@@ -118,12 +123,18 @@
       oldest.forEach((entry) => messageById.delete(String(entry.id)));
     }
     renderMessages();
+
+    if (notify && message.sender_name !== currentName) {
+      const messageType = message.kind === "surprise" ? "sent you a surprise" : "sent you a message";
+      const preview = message.body.length > 100 ? `${message.body.slice(0, 97)}...` : message.body;
+      showToast(`${message.sender_name} ${messageType}: ${preview}`);
+    }
   }
 
-  async function loadChatMessages() {
+  async function loadMessages() {
     const { data, error } = await supabaseClient
       .from("messages")
-      .select("id, sender_id, sender_name, body, kind, created_at")
+      .select("id, sender_name, body, kind, created_at")
       .order("created_at", { ascending: false })
       .limit(100);
 
@@ -136,82 +147,46 @@
     renderMessages();
   }
 
-  async function handleSession(session) {
+  async function connectToChat() {
     if (chatChannel) {
       await supabaseClient.removeChannel(chatChannel);
       chatChannel = null;
     }
     messageById.clear();
     renderMessages();
-    currentMember = null;
-
-    const userId = session && session.user ? session.user.id : "";
-    if (!userId) {
-      authPanel.hidden = false;
-      inbox.hidden = true;
-      authSignOutButton.hidden = true;
-      setChatStatus("Sign in with an approved account to open your private chat.");
-      return;
-    }
-
-    setChatStatus("Checking access to your private chat...");
-    const { data: member, error } = await supabaseClient
-      .from("chat_members")
-      .select("user_id, display_name")
-      .eq("user_id", userId)
-      .maybeSingle();
-
-    if (error) {
-      authPanel.hidden = false;
-      inbox.hidden = true;
-      authSignOutButton.hidden = false;
-      setChatStatus(`Could not verify chat access: ${error.message}`, "error");
-      return;
-    }
-
-    if (!member) {
-      authPanel.hidden = false;
-      inbox.hidden = true;
-      authSignOutButton.hidden = false;
-      setChatStatus("This account is not approved for the private chat. Ask Alvine to add it.", "error");
-      return;
-    }
-
-    currentMember = { id: userId, displayName: member.display_name };
-    authPanel.hidden = true;
-    inbox.hidden = false;
-    document.getElementById("chat-account-name").textContent = `Signed in as ${member.display_name}`;
-    setChatStatus("Connecting to your private chat...");
+    setChatStatus("Connecting to the chat...");
     chatChannel = supabaseClient
-      .channel("little-wins-private-chat")
+      .channel("little-wins-name-only-chat")
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "messages" }, (payload) => {
-        if (payload.new) rememberMessage(payload.new);
+        if (payload.new) rememberMessage(payload.new, true);
       })
       .subscribe((status) => {
         if (status === "SUBSCRIBED") {
-          setChatStatus("You’re connected. New messages arrive live.", "success");
+          setChatStatus("Connected. New messages and surprises will appear here while this page is open.", "success");
         } else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
           setChatStatus("Live updates are unavailable. Check the Supabase Realtime setup.", "error");
         } else if (status === "CLOSED") {
-          setChatStatus("The live chat connection closed. Refresh the page to reconnect.", "error");
+          setChatStatus("The chat connection closed. Refresh the page to reconnect.", "error");
         }
       });
 
-    await loadChatMessages();
+    await loadMessages();
   }
 
-  function setAuthMode(mode) {
-    authMode = mode;
-    const creatingAccount = authMode === "signup";
-    authNameField.hidden = !creatingAccount;
-    displayNameInput.required = creatingAccount;
-    passwordInput.autocomplete = creatingAccount ? "new-password" : "current-password";
-    authSubmit.textContent = creatingAccount ? "Create account" : "Sign in";
-    authModeButton.textContent = creatingAccount ? "I already have an account" : "Create an account";
+  async function enterChat(name) {
+    currentName = name;
+    namePanel.hidden = true;
+    inbox.hidden = false;
+    document.getElementById("chat-account-name").textContent = `You’re chatting as ${name}`;
+    try {
+      await connectToChat();
+    } catch (error) {
+      setChatStatus(`Could not open the chat: ${error.message}`, "error");
+    }
   }
 
   async function sendChatMessage(kind) {
-    if (!currentMember) return;
+    if (!currentName) return;
     const body = composeInput.value.trim();
     if (!body) {
       composeInput.focus();
@@ -225,13 +200,8 @@
     try {
       const { data, error } = await supabaseClient
         .from("messages")
-        .insert({
-          sender_id: currentMember.id,
-          sender_name: currentMember.displayName,
-          body,
-          kind
-        })
-        .select("id, sender_id, sender_name, body, kind, created_at")
+        .insert({ sender_name: currentName, body, kind })
+        .select("id, sender_name, body, kind, created_at")
         .single();
 
       if (error) {
@@ -239,7 +209,7 @@
         return;
       }
 
-      rememberMessage(data);
+      rememberMessage(data, false);
       composeInput.value = "";
       setChatStatus(kind === "surprise" ? "Your little surprise has been sent ✨" : "Message sent.", "success");
     } catch (error) {
@@ -250,62 +220,30 @@
     }
   }
 
-  authModeButton.addEventListener("click", () => {
-    setAuthMode(authMode === "signin" ? "signup" : "signin");
-  });
-
-  authForm.addEventListener("submit", async (event) => {
+  nameForm.addEventListener("submit", (event) => {
     event.preventDefault();
-    const email = emailInput.value.trim().toLowerCase();
-    const password = passwordInput.value;
-    authSubmit.disabled = true;
-    authModeButton.disabled = true;
-    setChatStatus(authMode === "signup" ? "Creating your account..." : "Signing in...");
-
-    try {
-      if (authMode === "signup") {
-        const displayName = displayNameInput.value.trim();
-        if (!displayName) {
-          setChatStatus("Enter the name you want shown in the chat.", "error");
-          displayNameInput.focus();
-          return;
-        }
-        const { data, error } = await supabaseClient.auth.signUp({
-          email,
-          password,
-          options: {
-            data: { display_name: displayName },
-            emailRedirectTo: `${window.location.origin}${window.location.pathname}`
-          }
-        });
-        if (error) {
-          setChatStatus(`Could not create account: ${error.message}`, "error");
-        } else if (data.session) {
-          setChatStatus("Account created. Checking private chat access...");
-        } else {
-          setChatStatus("Account created. Check your email to confirm it, then sign in.", "success");
-          setAuthMode("signin");
-        }
-      } else {
-        const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
-        if (error) setChatStatus(`Could not sign in: ${error.message}`, "error");
-      }
-    } catch (error) {
-      setChatStatus(`Account request failed: ${error.message}`, "error");
-    } finally {
-      authSubmit.disabled = false;
-      authModeButton.disabled = false;
+    const name = displayNames[nameInput.value.trim().toLowerCase()];
+    if (!name) {
+      setChatStatus("Enter either Alvine or Kyla to continue.", "error");
+      nameInput.focus();
+      return;
     }
+    enterChat(name);
   });
 
-  authSignOutButton.addEventListener("click", async () => {
-    const { error } = await supabaseClient.auth.signOut();
-    if (error) setChatStatus(`Could not sign out: ${error.message}`, "error");
-  });
-
-  document.getElementById("chat-sign-out").addEventListener("click", async () => {
-    const { error } = await supabaseClient.auth.signOut();
-    if (error) setChatStatus(`Could not sign out: ${error.message}`, "error");
+  document.getElementById("chat-change-name").addEventListener("click", async () => {
+    if (chatChannel) {
+      await supabaseClient.removeChannel(chatChannel);
+      chatChannel = null;
+    }
+    currentName = "";
+    messageById.clear();
+    renderMessages();
+    inbox.hidden = true;
+    namePanel.hidden = false;
+    nameInput.value = "";
+    setChatStatus("Enter Alvine or Kyla to continue.");
+    nameInput.focus();
   });
 
   messageForm.addEventListener("submit", (event) => {
@@ -314,22 +252,11 @@
   });
   sendSurpriseButton.addEventListener("click", () => sendChatMessage("surprise"));
 
-  setAuthMode("signin");
-  setChatStatus("Connecting to the private chat...");
+  setChatStatus("Loading the chat...");
   loadSupabaseLibrary()
     .then((library) => {
-      supabaseClient = library.createClient(config.supabaseUrl, config.supabaseAnonKey, {
-        auth: { autoRefreshToken: true, persistSession: true, detectSessionInUrl: true }
-      });
-      supabaseClient.auth.onAuthStateChange((event, session) => {
-        if (event === "INITIAL_SESSION" || event === "SIGNED_IN" || event === "SIGNED_OUT" || event === "USER_UPDATED") {
-          window.setTimeout(() => {
-            handleSession(session).catch((error) => {
-              setChatStatus(`Could not open private chat: ${error.message}`, "error");
-            });
-          }, 0);
-        }
-      });
+      supabaseClient = library.createClient(config.supabaseUrl, config.supabaseAnonKey);
+      setChatStatus("Enter Alvine or Kyla to open the chat.");
     })
     .catch((error) => {
       setChatStatus(`Chat setup failed: ${error.message}`, "error");

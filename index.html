@@ -234,15 +234,15 @@
     .chat-status { min-height: 20px; margin: 0 0 12px; color: var(--muted); font-size: 12px; }
     .chat-status.error { color: #9c2525; }
     .chat-status.success { color: #356448; }
-    .chat-auth-form { display: grid; max-width: 470px; gap: 10px; }
+    .chat-public-warning { margin-bottom: 12px; padding: 11px 13px; border-left: 3px solid #b1771c; border-radius: 3px; background: #fff8e9; color: #70551f; font-size: 11px; line-height: 1.55; }
+    .chat-name-form { display: grid; max-width: 420px; gap: 10px; }
     .chat-name-field { display: grid; gap: 6px; color: var(--muted); font-size: 11px; }
-    .chat-auth-form input, .chat-compose { width: 100%; padding: 11px 12px; border: 1px solid var(--line); border-radius: 4px; outline: none; background: #fff; color: var(--ink); font-size: 13px; }
-    .chat-auth-form input:focus, .chat-compose:focus { border-color: var(--green); box-shadow: 0 0 0 3px rgba(140, 21, 21, .08); }
-    .chat-auth-actions, .chat-send-actions, .chat-account { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-    .chat-auth-actions { justify-content: flex-start; flex-wrap: wrap; }
+    .chat-name-form input, .chat-compose { width: 100%; padding: 11px 12px; border: 1px solid var(--line); border-radius: 4px; outline: none; background: #fff; color: var(--ink); font-size: 13px; }
+    .chat-name-form input:focus, .chat-compose:focus { border-color: var(--green); box-shadow: 0 0 0 3px rgba(140, 21, 21, .08); }
+    .chat-name-actions, .chat-send-actions, .chat-account { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
     .chat-secondary-button { min-height: 38px; padding: 0 13px; border: 1px solid var(--line); border-radius: 4px; background: #fff; color: var(--ink); cursor: pointer; font-size: 12px; }
     .chat-secondary-button:hover { border-color: var(--green); color: var(--green); }
-    .chat-private-note { margin: 4px 0 0; color: var(--muted); font-size: 11px; line-height: 1.5; }
+    .chat-name-note { margin: 4px 0 0; color: var(--muted); font-size: 11px; line-height: 1.5; }
     .chat-inbox { display: grid; gap: 12px; }
     .chat-account { padding: 10px 12px; border: 1px solid var(--line); border-radius: 4px; background: #faf9f7; }
     .chat-account-name { color: var(--ink); font-size: 12px; font-weight: 650; }
@@ -261,6 +261,8 @@
     .chat-compose { min-height: 78px; resize: vertical; }
     .chat-send-actions { justify-content: flex-end; flex-wrap: wrap; }
     .chat-surprise-button { border: 1px solid #dfc77d; background: #fff9e8; color: #785b1e; }
+    .chat-toast { position: fixed; right: 20px; bottom: 20px; z-index: 20; width: min(390px, calc(100vw - 32px)); padding: 14px 16px; border-left: 4px solid #e6c66e; border-radius: 4px; background: var(--ink); color: #fff; font-size: 13px; line-height: 1.5; box-shadow: 0 10px 32px rgba(0, 0, 0, .2); }
+    .chat-toast[hidden] { display: none; }
     footer { display: flex; justify-content: center; margin-top: 28px; color: #969d95; font-size: 11px; }
     footer span { color: #ad746b; }
     .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; clip-path: inset(50%); }
@@ -400,47 +402,38 @@
           <section class="card section-card chat-card" id="messages-section" aria-labelledby="messages-heading">
             <div class="section-heading">
               <div>
-                <h2 id="messages-heading">A little chat, just for us</h2>
+                <h2 id="messages-heading">A little chat</h2>
                 <p class="section-subtitle">Send a message or brighten someone's day with a surprise.</p>
               </div>
             </div>
             <div class="chat-notice" id="chat-not-configured" role="status">
               <div aria-hidden="true">💌</div>
               <div>
-                <p>Private messaging needs a Supabase project before Gloria and Alvine can chat across devices. The app is designed so only their approved email accounts can read or send messages.</p>
-                <a href="CHAT_SETUP.md">See the secure chat setup steps</a>
+                <p>Connect a Supabase project to share messages across devices. Name-only access is public: anyone with this link can read messages and post as Alvine or Kyla. Don't send private information.</p>
+                <a href="CHAT_SETUP.md">See the chat setup steps</a>
               </div>
             </div>
             <div class="chat-app" id="chat-app" hidden>
               <p class="chat-status" id="chat-status" role="status" aria-live="polite"></p>
+              <div class="chat-public-warning" role="note">Public name-only chat: anyone with the website link can read messages and choose either name. Don't share passwords, addresses, or other private details.</div>
               <div class="chat-auth-panel" id="chat-auth-panel">
-                <form class="chat-auth-form" id="chat-auth-form">
-                  <label class="chat-name-field" id="chat-name-field" for="chat-display-name" hidden>
-                    Your name
-                    <input id="chat-display-name" name="display-name" type="text" maxlength="60" autocomplete="name" placeholder="Gloria or Alvine">
+                <form class="chat-name-form" id="chat-name-form">
+                  <label class="chat-name-field" for="chat-name-input">
+                    Choose your name
+                    <input id="chat-name-input" name="name" type="text" maxlength="30" autocomplete="nickname" placeholder="Alvine or Kyla" required>
                   </label>
-                  <label class="chat-name-field" for="chat-email">
-                    Email address
-                    <input id="chat-email" name="email" type="email" maxlength="254" autocomplete="email" required>
-                  </label>
-                  <label class="chat-name-field" for="chat-password">
-                    Password
-                    <input id="chat-password" name="password" type="password" minlength="8" autocomplete="current-password" required>
-                  </label>
-                  <div class="chat-auth-actions">
-                    <button class="surprise-button" id="chat-auth-submit" type="submit">Sign in</button>
-                    <button class="chat-secondary-button" id="chat-auth-mode" type="button">Create an account</button>
-                    <button class="chat-secondary-button" id="chat-auth-sign-out" type="button" hidden>Sign out</button>
+                  <div class="chat-name-actions">
+                    <button class="surprise-button" type="submit">Enter chat</button>
                   </div>
                 </form>
-                <p class="chat-private-note">Only Gloria's and Alvine's approved accounts can join this conversation.</p>
+                <p class="chat-name-note">Enter Alvine or Kyla. No password is required, so this is not identity-verified.</p>
               </div>
               <div class="chat-inbox" id="chat-inbox" hidden>
                 <div class="chat-account">
                   <span class="chat-account-name" id="chat-account-name"></span>
-                  <button class="chat-secondary-button" id="chat-sign-out" type="button">Sign out</button>
+                  <button class="chat-secondary-button" id="chat-change-name" type="button">Change name</button>
                 </div>
-                <div class="chat-message-list" id="chat-message-list" role="log" aria-label="Private messages" aria-live="polite"></div>
+                <div class="chat-message-list" id="chat-message-list" role="log" aria-label="Chat messages" aria-live="polite"></div>
                 <form id="chat-message-form">
                   <label class="sr-only" for="chat-compose">Write a message</label>
                   <textarea class="chat-compose" id="chat-compose" maxlength="1000" placeholder="Write a message or a little surprise..." required></textarea>
@@ -505,6 +498,7 @@
     <p class="dialog-note">A little time together sounds lovely.</p>
     <button class="surprise-button dialog-done" id="surprise-done" type="button">Aww, okay!</button>
   </dialog>
+  <div class="chat-toast" id="chat-toast" role="status" aria-live="polite" hidden></div>
 
   <script>
     (() => {

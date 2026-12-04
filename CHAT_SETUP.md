@@ -1,6 +1,10 @@
-# Private chat setup
+# Name-only chat setup
 
-The chat uses Supabase for sign-in, private message storage, and live updates. Tasks and habits remain saved in each browser; chat messages sync across signed-in devices.
+The chat stores messages in Supabase so they appear on both devices while the site is open. The selected display name is saved in that browser.
+
+## Important privacy note
+
+This version has no password or identity check. **Anyone with the public website link can read the chat and send messages as either Alvine or Kyla.** Do not use it for private information. A name-only sign-in cannot restrict access to just two people.
 
 ## 1. Create a Supabase project
 
@@ -8,7 +12,7 @@ Create a project at [supabase.com](https://supabase.com/). In **Project Settings
 
 ## 2. Connect the website
 
-Put those two values into `chat-config.js` and push the update to GitHub Pages:
+Put those values into `chat-config.js`:
 
 ```js
 window.LITTLE_WINS_CHAT_CONFIG = {
@@ -17,20 +21,10 @@ window.LITTLE_WINS_CHAT_CONFIG = {
 };
 ```
 
-In Supabase Auth settings, enable email/password sign-in. Set the **Site URL** and allowed redirect URL to:
+## 3. Create the chat table
 
-`https://moialvinekweyu.github.io/little-wins-gloria/`
+Run `chat-schema.sql` in the Supabase **SQL Editor**. It enables public read/write access for the chat and allows the two display names `Alvine` and `Kyla`. This is necessary for name-only access and is not private.
 
-## 3. Create Gloria's and Alvine's accounts
+Commit and push `chat-config.js` to publish the connection. When both people open the site, they can enter their display name, send a message, or send a message marked as a surprise. In-app alerts arrive while the site is open and connected; push notifications while it is closed are not enabled.
 
-Open the live website and use **Create an account** in the Messages section. Each person should sign up with their own email and confirm it if Supabase requests confirmation. In the Supabase dashboard, open **Authentication → Users** and copy the UUID shown for each account.
-
-## 4. Allow only those two accounts into the chat
-
-Open `chat-schema.sql`. Replace both example UUIDs and emails with the actual account IDs and email addresses, then run the script in the Supabase **SQL Editor**. Use the exact UUIDs from **Authentication → Users**.
-
-The database policies allow only those two account IDs to read or send messages. Do not remove the row-level security policies. Once both accounts are set up, turn off public sign-ups in Supabase Auth settings; the two existing accounts will still be able to sign in.
-
-After running the SQL, both people should sign in again. Messages and surprises will then appear live for both of you while the app is open, and remain available when you sign back in.
-
-The publishable/anon key is intended for browser apps; **never use a `service_role` or secret key in this website**. Access is protected by the database policies.
+The publishable/anon key is intended for browser apps. Never put a `service_role` or secret key in this website.
