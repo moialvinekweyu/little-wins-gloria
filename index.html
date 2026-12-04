@@ -62,7 +62,7 @@
     .brand-name { font-family: Georgia, serif; font-size: 20px; letter-spacing: -.4px; }
     .brand-tag { margin-top: 2px; color: var(--muted); font-size: 10px; letter-spacing: .8px; text-transform: uppercase; }
     .site-nav { display: flex; align-items: center; gap: 25px; align-self: stretch; }
-    .site-nav a { display: inline-flex; align-items: center; border-bottom: 2px solid transparent; color: #53534f; font-size: 11px; font-weight: 650; letter-spacing: .6px; text-decoration: none; text-transform: uppercase; }
+    .site-nav a { display: inline-flex; align-items: center; border-bottom: 2px solid transparent; color: #53534f; font-size: 11px; font-weight: 650; letter-spacing: .6px; text-decoration: none; text-transform: uppercase; white-space: nowrap; }
     .site-nav a:hover, .site-nav a:focus-visible { border-bottom-color: var(--green); color: var(--green); }
     .topbar-right { display: flex; align-items: center; gap: 18px; }
     .date-label { color: var(--muted); font-size: 13px; }
@@ -226,6 +226,41 @@
     .dialog-note { margin: 12px 0 21px; color: var(--muted); font-size: 13px; }
     .dialog-done { min-width: 130px; }
     @keyframes heart-glow { from { opacity: .65; transform: scale(.98); } to { opacity: 1; transform: scale(1.05); } }
+    .chat-card { scroll-margin-top: 20px; }
+    .chat-notice { display: flex; align-items: flex-start; gap: 12px; padding: 16px; border: 1px solid #e8e8e5; border-left: 3px solid var(--green); border-radius: 4px; background: #fcfbf9; }
+    .chat-notice p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.65; }
+    .chat-notice a { display: inline-block; margin-top: 8px; color: var(--green); font-size: 12px; font-weight: 650; }
+    .chat-app[hidden], .chat-auth-panel[hidden], .chat-inbox[hidden] { display: none; }
+    .chat-status { min-height: 20px; margin: 0 0 12px; color: var(--muted); font-size: 12px; }
+    .chat-status.error { color: #9c2525; }
+    .chat-status.success { color: #356448; }
+    .chat-auth-form { display: grid; max-width: 470px; gap: 10px; }
+    .chat-name-field { display: grid; gap: 6px; color: var(--muted); font-size: 11px; }
+    .chat-auth-form input, .chat-compose { width: 100%; padding: 11px 12px; border: 1px solid var(--line); border-radius: 4px; outline: none; background: #fff; color: var(--ink); font-size: 13px; }
+    .chat-auth-form input:focus, .chat-compose:focus { border-color: var(--green); box-shadow: 0 0 0 3px rgba(140, 21, 21, .08); }
+    .chat-auth-actions, .chat-send-actions, .chat-account { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .chat-auth-actions { justify-content: flex-start; flex-wrap: wrap; }
+    .chat-secondary-button { min-height: 38px; padding: 0 13px; border: 1px solid var(--line); border-radius: 4px; background: #fff; color: var(--ink); cursor: pointer; font-size: 12px; }
+    .chat-secondary-button:hover { border-color: var(--green); color: var(--green); }
+    .chat-private-note { margin: 4px 0 0; color: var(--muted); font-size: 11px; line-height: 1.5; }
+    .chat-inbox { display: grid; gap: 12px; }
+    .chat-account { padding: 10px 12px; border: 1px solid var(--line); border-radius: 4px; background: #faf9f7; }
+    .chat-account-name { color: var(--ink); font-size: 12px; font-weight: 650; }
+    .chat-message-list { display: grid; max-height: 430px; min-height: 190px; align-content: start; gap: 10px; overflow-y: auto; padding: 14px; border: 1px solid var(--line); border-radius: 4px; background: #fbfaf8; }
+    .chat-empty { align-self: center; padding: 24px 8px; color: var(--muted); font-size: 12px; text-align: center; }
+    .chat-message { display: flex; }
+    .chat-message.mine { justify-content: flex-end; }
+    .chat-bubble { max-width: min(80%, 520px); padding: 10px 12px; border: 1px solid #e7e5df; border-radius: 8px 8px 8px 2px; background: #fff; }
+    .chat-message.mine .chat-bubble { border-color: #e8c9c7; border-radius: 8px 8px 2px 8px; background: #fbefed; }
+    .chat-message.surprise .chat-bubble { border-color: #dfc77d; background: #fff9e8; }
+    .chat-message.mine.surprise .chat-bubble { border-color: #dfb1a9; background: #fff0ed; }
+    .chat-message-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 5px; color: var(--muted); font-size: 10px; }
+    .chat-message-sender { color: var(--ink); font-weight: 700; }
+    .chat-surprise-label { color: #8a6413; font-size: 9px; font-weight: 700; letter-spacing: .7px; text-transform: uppercase; }
+    .chat-message-body { overflow-wrap: anywhere; color: var(--ink); font-size: 13px; line-height: 1.55; white-space: pre-wrap; }
+    .chat-compose { min-height: 78px; resize: vertical; }
+    .chat-send-actions { justify-content: flex-end; flex-wrap: wrap; }
+    .chat-surprise-button { border: 1px solid #dfc77d; background: #fff9e8; color: #785b1e; }
     footer { display: flex; justify-content: center; margin-top: 28px; color: #969d95; font-size: 11px; }
     footer span { color: #ad746b; }
     .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; clip-path: inset(50%); }
@@ -241,7 +276,8 @@
     @media (max-width: 700px) {
       .app { padding: 19px 16px 25px; }
       .topbar { flex-wrap: wrap; margin: -19px -16px 26px; padding: 12px 16px 0; }
-      .site-nav { width: 100%; min-height: 40px; justify-content: space-between; gap: 12px; border-top: 1px solid var(--line); }
+      .site-nav { width: 100%; min-height: 40px; justify-content: flex-start; gap: 20px; overflow-x: auto; border-top: 1px solid var(--line); scrollbar-width: none; }
+      .site-nav::-webkit-scrollbar { display: none; }
       .site-nav a { font-size: 10px; }
       .date-label { display: none; }
       .intro { display: block; margin-bottom: 20px; }
@@ -283,6 +319,7 @@
         <a href="#top">My day</a>
         <a href="#tasks-section">My tasks</a>
         <a href="#history-section">History</a>
+        <a href="#messages-section">Messages</a>
         <a href="#habits-section">Wellbeing</a>
         <a href="#week-section">This week</a>
       </nav>
@@ -358,6 +395,62 @@
               <span class="history-count" id="history-count">0</span>
             </div>
             <div class="history-list" id="history-list" aria-live="polite"></div>
+          </section>
+
+          <section class="card section-card chat-card" id="messages-section" aria-labelledby="messages-heading">
+            <div class="section-heading">
+              <div>
+                <h2 id="messages-heading">A little chat, just for us</h2>
+                <p class="section-subtitle">Send a message or brighten someone's day with a surprise.</p>
+              </div>
+            </div>
+            <div class="chat-notice" id="chat-not-configured" role="status">
+              <div aria-hidden="true">💌</div>
+              <div>
+                <p>Private messaging needs a Supabase project before Gloria and Alvine can chat across devices. The app is designed so only their approved email accounts can read or send messages.</p>
+                <a href="CHAT_SETUP.md">See the secure chat setup steps</a>
+              </div>
+            </div>
+            <div class="chat-app" id="chat-app" hidden>
+              <p class="chat-status" id="chat-status" role="status" aria-live="polite"></p>
+              <div class="chat-auth-panel" id="chat-auth-panel">
+                <form class="chat-auth-form" id="chat-auth-form">
+                  <label class="chat-name-field" id="chat-name-field" for="chat-display-name" hidden>
+                    Your name
+                    <input id="chat-display-name" name="display-name" type="text" maxlength="60" autocomplete="name" placeholder="Gloria or Alvine">
+                  </label>
+                  <label class="chat-name-field" for="chat-email">
+                    Email address
+                    <input id="chat-email" name="email" type="email" maxlength="254" autocomplete="email" required>
+                  </label>
+                  <label class="chat-name-field" for="chat-password">
+                    Password
+                    <input id="chat-password" name="password" type="password" minlength="8" autocomplete="current-password" required>
+                  </label>
+                  <div class="chat-auth-actions">
+                    <button class="surprise-button" id="chat-auth-submit" type="submit">Sign in</button>
+                    <button class="chat-secondary-button" id="chat-auth-mode" type="button">Create an account</button>
+                    <button class="chat-secondary-button" id="chat-auth-sign-out" type="button" hidden>Sign out</button>
+                  </div>
+                </form>
+                <p class="chat-private-note">Only Gloria's and Alvine's approved accounts can join this conversation.</p>
+              </div>
+              <div class="chat-inbox" id="chat-inbox" hidden>
+                <div class="chat-account">
+                  <span class="chat-account-name" id="chat-account-name"></span>
+                  <button class="chat-secondary-button" id="chat-sign-out" type="button">Sign out</button>
+                </div>
+                <div class="chat-message-list" id="chat-message-list" role="log" aria-label="Private messages" aria-live="polite"></div>
+                <form id="chat-message-form">
+                  <label class="sr-only" for="chat-compose">Write a message</label>
+                  <textarea class="chat-compose" id="chat-compose" maxlength="1000" placeholder="Write a message or a little surprise..." required></textarea>
+                  <div class="chat-send-actions">
+                    <button class="chat-secondary-button chat-surprise-button" id="chat-send-surprise" type="button">Send as a surprise ✨</button>
+                    <button class="surprise-button" id="chat-send-message" type="submit">Send message</button>
+                  </div>
+                </form>
+              </div>
+            </div>
           </section>
 
           <section class="card week-card" id="week-section" aria-labelledby="week-heading">
@@ -740,5 +833,7 @@
       document.getElementById("surprise-done").addEventListener("click", () => surpriseDialog.close());
     })();
   </script>
+  <script src="chat-config.js"></script>
+  <script src="chat.js"></script>
 </body>
 </html>
