@@ -167,6 +167,15 @@
     .task-row:hover .delete-task, .delete-task:focus-visible { opacity: 1; }
     .delete-task:hover { background: #f7e9e5; color: var(--pink-ink); }
     .empty-state { padding: 19px 10px; color: var(--muted); font-size: 13px; text-align: center; }
+    .task-finished { color: var(--muted); font-size: 10px; }
+    .history-card { scroll-margin-top: 20px; }
+    .history-count { display: grid; min-width: 29px; height: 29px; place-items: center; border-radius: 50%; background: var(--green-light); color: var(--green); font-size: 12px; font-weight: 700; }
+    .history-list { display: grid; gap: 8px; }
+    .history-row { display: flex; align-items: center; gap: 12px; padding: 11px 12px; border: 1px solid #e8e8e5; border-radius: 5px; }
+    .history-check { display: grid; width: 25px; height: 25px; flex: 0 0 auto; place-items: center; border-radius: 50%; background: var(--green-light); color: var(--green); font-size: 13px; }
+    .history-copy { min-width: 0; flex: 1; }
+    .history-title { overflow-wrap: anywhere; font-size: 12px; }
+    .history-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 6px; color: var(--muted); font-size: 10px; }
 
     .add-task-form { display: grid; grid-template-columns: minmax(0, 1fr) 120px auto; gap: 8px; margin-top: 15px; }
     .add-task-form input, .add-task-form select { min-width: 0; height: 39px; padding: 0 11px; border: 1px solid var(--line); border-radius: 10px; outline: none; background: #fffefa; color: var(--ink); font-size: 12px; }
@@ -200,6 +209,23 @@
     .note-label { margin: 0; color: #8b7854; font-size: 10px; letter-spacing: 1.3px; text-transform: uppercase; }
     .note-quote { position: relative; z-index: 1; margin: 13px 0 0; color: #514a3d; font-family: Georgia, serif; font-size: 18px; line-height: 1.45; }
     .note-signature { margin: 13px 0 0; color: #8b7854; font-size: 11px; }
+    .surprise-card { padding: 23px; border-top: 3px solid var(--green); }
+    .surprise-card .note-label { color: var(--green); }
+    .surprise-card h2 { margin: 11px 0 17px; font-family: Georgia, serif; font-size: 20px; font-weight: 400; line-height: 1.35; }
+    .surprise-button { display: inline-flex; min-height: 40px; align-items: center; justify-content: center; gap: 9px; padding: 0 17px; border: 0; border-radius: 4px; background: var(--green); color: #fff; cursor: pointer; font-size: 12px; font-weight: 650; transition: background .18s, transform .18s; }
+    .surprise-button:hover { transform: translateY(-1px); background: #6f1010; }
+    .surprise-button:focus-visible, .dialog-close:focus-visible { outline: 3px solid #c99494; outline-offset: 3px; }
+    .surprise-dialog { position: relative; width: min(440px, calc(100vw - 32px)); padding: 38px 34px 32px; border: 0; border-top: 7px solid var(--green); border-radius: 7px; background: var(--white); color: var(--ink); text-align: center; box-shadow: 0 24px 80px rgba(0, 0, 0, .2); }
+    .surprise-dialog::backdrop { background: rgba(36, 34, 32, .56); backdrop-filter: blur(3px); }
+    .dialog-close { position: absolute; top: 10px; right: 12px; width: 34px; height: 34px; border: 0; border-radius: 50%; background: transparent; color: var(--muted); cursor: pointer; font-size: 24px; }
+    .dialog-hearts { margin-bottom: 15px; color: var(--green); font-size: 22px; letter-spacing: 8px; animation: heart-glow 1.8s ease-in-out infinite alternate; }
+    .surprise-dialog .note-label { color: var(--green); }
+    .surprise-dialog h2 { margin: 12px 0; font-family: Georgia, serif; font-size: 32px; font-weight: 400; }
+    .date-invitation { margin: 0; font-family: Georgia, serif; font-size: 19px; line-height: 1.5; }
+    .date-invitation strong { color: var(--green); }
+    .dialog-note { margin: 12px 0 21px; color: var(--muted); font-size: 13px; }
+    .dialog-done { min-width: 130px; }
+    @keyframes heart-glow { from { opacity: .65; transform: scale(.98); } to { opacity: 1; transform: scale(1.05); } }
     footer { display: flex; justify-content: center; margin-top: 28px; color: #969d95; font-size: 11px; }
     footer span { color: #ad746b; }
     .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; clip-path: inset(50%); }
@@ -256,6 +282,7 @@
       <nav class="site-nav" aria-label="Main navigation">
         <a href="#top">My day</a>
         <a href="#tasks-section">My tasks</a>
+        <a href="#history-section">History</a>
         <a href="#habits-section">Wellbeing</a>
         <a href="#week-section">This week</a>
       </nav>
@@ -322,6 +349,17 @@
             </form>
           </section>
 
+          <section class="card section-card history-card" id="history-section" aria-labelledby="history-heading">
+            <div class="section-heading">
+              <div>
+                <h2 id="history-heading">Your task history</h2>
+                <p class="section-subtitle">A little record of what you’ve finished and when.</p>
+              </div>
+              <span class="history-count" id="history-count">0</span>
+            </div>
+            <div class="history-list" id="history-list" aria-live="polite"></div>
+          </section>
+
           <section class="card week-card" id="week-section" aria-labelledby="week-heading">
             <h2 class="week-title" id="week-heading">This week <span id="month-label"></span></h2>
             <div class="week-days" id="week-days" aria-label="This week"></div>
@@ -352,12 +390,28 @@
             <blockquote class="note-quote">“You don't have to have it all figured out to be doing beautifully.”</blockquote>
             <p class="note-signature">A little reminder, with love</p>
           </section>
+
+          <section class="card surprise-card">
+            <p class="note-label">A little surprise</p>
+            <h2>Someone has a message for you.</h2>
+            <button class="surprise-button" id="open-surprise" type="button">Open your surprise <span aria-hidden="true">♡</span></button>
+          </section>
         </aside>
       </div>
     </main>
 
     <footer>Created with <span>&nbsp;♥&nbsp;</span> by you, for Gloria Kyla.</footer>
   </div>
+
+  <dialog class="surprise-dialog" id="surprise-dialog" aria-labelledby="surprise-heading">
+    <button class="dialog-close" id="close-surprise" type="button" aria-label="Close surprise">×</button>
+    <div class="dialog-hearts" aria-hidden="true">♡ ✳ ♡</div>
+    <p class="note-label">Just for you, Gloria</p>
+    <h2 id="surprise-heading">Alvine loves you!</h2>
+    <p class="date-invitation">Let's go on a date on <strong>16th December</strong> ♡</p>
+    <p class="dialog-note">A little time together sounds lovely.</p>
+    <button class="surprise-button dialog-done" id="surprise-done" type="button">Aww, okay!</button>
+  </dialog>
 
   <script>
     (() => {
@@ -385,16 +439,53 @@
       function loadState() {
         try {
           const saved = localStorage.getItem(STORAGE_KEY);
-          if (!saved) return { tasks: defaultTasks, habitDate: dateKey, checkedHabits: [] };
-          const state = JSON.parse(saved);
+          if (!saved) {
+            return {
+              tasks: defaultTasks.map((task) => ({ ...task, completedAt: null })),
+              history: [],
+              habitDate: dateKey,
+              checkedHabits: []
+            };
+          }
+          const parsed = JSON.parse(saved);
+          const savedState = parsed && typeof parsed === "object" ? parsed : {};
+          const tasks = (Array.isArray(savedState.tasks) ? savedState.tasks : defaultTasks)
+            .filter((task) => task && typeof task.title === "string")
+            .map((task, index) => ({
+              ...task,
+              id: typeof task.id === "string" ? task.id : `restored-${index}`,
+              category: typeof task.category === "string" ? task.category : "Personal",
+              done: task.done === true,
+              completedAt: typeof task.completedAt === "string" ? task.completedAt : null
+            }));
+          const history = Array.isArray(savedState.history)
+            ? savedState.history.filter((entry) => entry && typeof entry.title === "string")
+            : [];
+          tasks.forEach((task) => {
+            if (task.done && !task.completedAt && !history.some((entry) => entry.taskId === task.id && entry.completedAt === null)) {
+              history.unshift({
+                id: `legacy-${task.id}`,
+                taskId: task.id,
+                title: task.title,
+                category: task.category,
+                completedAt: null
+              });
+            }
+          });
           return {
-            tasks: Array.isArray(state.tasks) ? state.tasks : defaultTasks,
+            tasks,
+            history,
             habitDate: dateKey,
-            checkedHabits: state.habitDate === dateKey && Array.isArray(state.checkedHabits) ? state.checkedHabits : []
+            checkedHabits: savedState.habitDate === dateKey && Array.isArray(savedState.checkedHabits) ? savedState.checkedHabits : []
           };
         } catch (error) {
           console.error("Could not load your saved planner data:", error);
-          return { tasks: defaultTasks, habitDate: dateKey, checkedHabits: [] };
+          return {
+            tasks: defaultTasks.map((task) => ({ ...task, completedAt: null })),
+            history: [],
+            habitDate: dateKey,
+            checkedHabits: []
+          };
         }
       }
 
@@ -414,6 +505,12 @@
         if (category === "Study") return "study";
         if (category === "Personal") return "personal";
         return "";
+      }
+
+      function formatCompletedAt(value) {
+        const completedAt = value ? new Date(value) : null;
+        if (!completedAt || Number.isNaN(completedAt.getTime())) return "Completion time not recorded";
+        return new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" }).format(completedAt);
       }
 
       function renderTasks() {
@@ -436,7 +533,20 @@
           check.setAttribute("aria-pressed", String(task.done));
           check.textContent = task.done ? "✓" : "";
           check.addEventListener("click", () => {
-            task.done = !task.done;
+            if (task.done) {
+              task.done = false;
+              task.completedAt = null;
+            } else {
+              task.done = true;
+              task.completedAt = new Date().toISOString();
+              state.history.unshift({
+                id: `history-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+                taskId: task.id,
+                title: task.title,
+                category: task.category,
+                completedAt: task.completedAt
+              });
+            }
             saveState();
             render();
           });
@@ -452,6 +562,12 @@
           tag.className = `tag ${categoryClass(task.category)}`;
           tag.textContent = task.category;
           meta.append(tag);
+          if (task.done) {
+            const finished = document.createElement("span");
+            finished.className = "task-finished";
+            finished.textContent = `Finished · ${formatCompletedAt(task.completedAt)}`;
+            meta.append(finished);
+          }
           copy.append(title, meta);
 
           const remove = document.createElement("button");
@@ -472,6 +588,50 @@
         const done = state.tasks.filter((task) => task.done).length;
         document.getElementById("tasks-done").textContent = done;
         document.getElementById("tasks-left").textContent = state.tasks.length - done;
+      }
+
+      function renderHistory() {
+        const historyList = document.getElementById("history-list");
+        const entries = state.history.slice().sort((first, second) => {
+          const firstTime = Date.parse(first.completedAt) || 0;
+          const secondTime = Date.parse(second.completedAt) || 0;
+          return secondTime - firstTime;
+        });
+        historyList.replaceChildren();
+        document.getElementById("history-count").textContent = entries.length;
+
+        if (entries.length === 0) {
+          const empty = document.createElement("div");
+          empty.className = "empty-state";
+          empty.textContent = "Finished tasks will show up here with the time you completed them.";
+          historyList.append(empty);
+          return;
+        }
+
+        entries.forEach((entry) => {
+          const row = document.createElement("div");
+          row.className = "history-row";
+          const check = document.createElement("span");
+          check.className = "history-check";
+          check.setAttribute("aria-hidden", "true");
+          check.textContent = "✓";
+          const copy = document.createElement("div");
+          copy.className = "history-copy";
+          const title = document.createElement("div");
+          title.className = "history-title";
+          title.textContent = entry.title;
+          const meta = document.createElement("div");
+          meta.className = "history-meta";
+          const tag = document.createElement("span");
+          tag.className = `tag ${categoryClass(entry.category)}`;
+          tag.textContent = entry.category || "Personal";
+          const completedAt = document.createElement("span");
+          completedAt.textContent = formatCompletedAt(entry.completedAt);
+          meta.append(tag, completedAt);
+          copy.append(title, meta);
+          row.append(check, copy);
+          historyList.append(row);
+        });
       }
 
       function renderHabits() {
@@ -535,6 +695,7 @@
 
       function render() {
         renderTasks();
+        renderHistory();
         renderHabits();
       }
 
@@ -558,7 +719,8 @@
           id: `task-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
           title,
           category: document.getElementById("task-category").value,
-          done: false
+          done: false,
+          completedAt: null
         });
         saveState();
         render();
@@ -571,6 +733,11 @@
         saveState();
         render();
       });
+
+      const surpriseDialog = document.getElementById("surprise-dialog");
+      document.getElementById("open-surprise").addEventListener("click", () => surpriseDialog.showModal());
+      document.getElementById("close-surprise").addEventListener("click", () => surpriseDialog.close());
+      document.getElementById("surprise-done").addEventListener("click", () => surpriseDialog.close());
     })();
   </script>
 </body>
