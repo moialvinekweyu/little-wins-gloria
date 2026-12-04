@@ -1,7 +1,7 @@
-# Chat
+# Chat with Kyla
 
-The Chat shortcut in the top bar opens a WhatsApp-inspired message panel. No account, password, or service setup is needed.
+The Chat shortcut opens a WhatsApp handoff. Type a message or surprise, then choose Kyla in WhatsApp's contact picker and tap Send. No Supabase project or site account is needed.
 
-Messages are saved in the current browser's local storage. They stay on that browser and device; they do not sync to Gloria's phone or another computer. Anyone who uses the same browser profile can see the saved conversation. The sender selector lets you label a message as Alvine or Kyla, but it does not verify who is using the site.
+Replies and chat history are handled by WhatsApp and will not appear on the website. WhatsApp must be available on the phone or in the browser, and the message is not delivered until Send is tapped there.
 
-Messages in another open tab of the same browser update automatically. For a real conversation between separate devices, use a messaging service such as WhatsApp; this local chat does not send messages over the internet.
+The link uses WhatsApp's contact picker, so Kyla's phone number does not need to be added to the public website.
