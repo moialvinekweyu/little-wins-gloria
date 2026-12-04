@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#8c1515">
+  <title>Little Wins — Gloria Kyla's Space</title>
+  <style>
+    :root {
+      --paper: #f4f4f4;
+      --white: #ffffff;
+      --ink: #2e2d29;
+      --muted: #646f70;
+      --line: #dededb;
+      --green: #8c1515;
+      --green-light: #f5e8e7;
+      --pink: #f5d9d3;
+      --pink-ink: #8d554d;
+      --yellow: #f1e5b8;
+      --yellow-ink: #79632b;
+      --lavender: #e9e3f2;
+      --lavender-ink: #66577c;
+      --shadow: 0 8px 26px rgba(46, 45, 41, .045);
+      font-family: "Segoe UI", "Helvetica Neue", sans-serif;
+      color: var(--ink);
+      background: var(--paper);
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+    }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; min-width: 320px; min-height: 100vh; }
+    button, input, select { font: inherit; }
+    button { color: inherit; }
+    .app { max-width: 1440px; margin: 0 auto; padding: 26px 42px 32px; }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      min-height: 60px;
+      margin: -26px -42px 33px;
+      padding: 0 42px;
+      border-top: 6px solid var(--green);
+      border-bottom: 1px solid var(--line);
+      background: var(--white);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-mark {
+      display: grid;
+      width: 43px;
+      height: 43px;
+      place-items: center;
+      border-radius: 3px;
+      background: var(--green);
+      color: #ffffff;
+      font-family: Georgia, serif;
+      font-size: 19px;
+      font-weight: 700;
+    }
+    .brand-name { font-family: Georgia, serif; font-size: 20px; letter-spacing: -.4px; }
+    .brand-tag { margin-top: 2px; color: var(--muted); font-size: 10px; letter-spacing: .8px; text-transform: uppercase; }
+    .site-nav { display: flex; align-items: center; gap: 25px; align-self: stretch; }
+    .site-nav a { display: inline-flex; align-items: center; border-bottom: 2px solid transparent; color: #53534f; font-size: 11px; font-weight: 650; letter-spacing: .6px; text-decoration: none; text-transform: uppercase; }
+    .site-nav a:hover, .site-nav a:focus-visible { border-bottom-color: var(--green); color: var(--green); }
+    .topbar-right { display: flex; align-items: center; gap: 18px; }
+    .date-label { color: var(--muted); font-size: 13px; }
+    .avatar {
+      display: grid;
+      width: 42px;
+      height: 42px;
+      place-items: center;
+      border: 1px solid #d6d3ce;
+      border-radius: 3px;
+      background: var(--pink);
+      color: var(--pink-ink);
+      font-family: Georgia, serif;
+      font-size: 15px;
+      box-shadow: none;
+    }
+
+    .intro {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 24px;
+      margin-bottom: 27px;
+    }
+    .eyebrow { margin: 0 0 9px; color: var(--muted); font-size: 12px; letter-spacing: 1.3px; text-transform: uppercase; }
+    h1 { margin: 0; font-family: Georgia, "Times New Roman", serif; font-size: clamp(36px, 4.5vw, 54px); font-weight: 400; letter-spacing: -1.4px; }
+    h1 span { color: var(--green); }
+    .intro-note { max-width: 290px; margin: 0 0 5px; color: var(--muted); font-size: 14px; line-height: 1.65; }
+
+    .layout { display: grid; grid-template-columns: minmax(0, 1fr) 315px; gap: 22px; align-items: start; }
+    .main-column, .side-column { display: grid; gap: 20px; min-width: 0; }
+    .card { border: 1px solid var(--line); border-radius: 8px; background: var(--white); box-shadow: var(--shadow); }
+    .welcome-card {
+      position: relative;
+      display: flex;
+      min-height: 178px;
+      align-items: center;
+      justify-content: space-between;
+      overflow: hidden;
+      padding: 28px 34px;
+      border: 0;
+      border-radius: 3px;
+      background: var(--green);
+      color: #ffffff;
+    }
+    .welcome-card::after {
+      position: absolute;
+      right: 28px;
+      bottom: -82px;
+      width: 210px;
+      height: 210px;
+      border: 1px solid rgba(255,255,255,.12);
+      border-radius: 50%;
+      box-shadow: 0 0 0 24px rgba(255,255,255,.035), 0 0 0 50px rgba(255,255,255,.025);
+      content: "";
+    }
+    .welcome-card .eyebrow { color: #f0caca; }
+    .welcome-card h2 { margin: 0; font-family: Georgia, serif; font-size: 30px; font-weight: 400; }
+    .welcome-card p:last-child { margin: 10px 0 0; color: #f2dddd; font-size: 13px; }
+    .sun-art { z-index: 1; margin: 0 30px 0 18px; color: #f3d9d6; font-size: 55px; }
+
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 13px; }
+    .stat-card { display: flex; min-height: 91px; align-items: center; gap: 13px; padding: 17px; border-radius: 6px; }
+    .stat-icon { display: grid; width: 40px; height: 40px; flex: 0 0 auto; place-items: center; border-radius: 13px; font-size: 18px; }
+    .stat-icon.green { background: var(--green-light); }
+    .stat-icon.pink { background: var(--pink); }
+    .stat-icon.yellow { background: var(--yellow); }
+    .stat-number { font-family: Georgia, serif; font-size: 24px; line-height: 1; }
+    .stat-caption { margin-top: 5px; color: var(--muted); font-size: 11px; }
+
+    .section-card { padding: 23px 24px; }
+    .section-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 17px; }
+    .section-heading h2 { margin: 0; font-family: Georgia, serif; font-size: 20px; font-weight: 400; }
+    .section-subtitle { margin: 5px 0 0; color: var(--muted); font-size: 12px; }
+    .text-button { padding: 6px 0; border: 0; background: transparent; color: var(--green); cursor: pointer; font-size: 12px; font-weight: 650; }
+    .text-button:hover { text-decoration: underline; }
+    .task-list { display: grid; gap: 9px; }
+    .task-row { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 10px 11px; border: 1px solid #e8e8e5; border-radius: 5px; transition: background .18s, opacity .18s; }
+    .task-row:hover { background: #fcfbf7; }
+    .task-check {
+      display: grid;
+      width: 21px;
+      height: 21px;
+      flex: 0 0 auto;
+      place-items: center;
+      border: 1.5px solid #c9d0c8;
+      border-radius: 50%;
+      background: transparent;
+      color: white;
+      cursor: pointer;
+    }
+    .task-check:hover { border-color: var(--green); }
+    .task-row.completed .task-check { border-color: var(--green); background: var(--green); }
+    .task-copy { min-width: 0; flex: 1; }
+    .task-title { overflow: hidden; font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
+    .task-row.completed .task-title { color: #949c95; text-decoration: line-through; }
+    .task-meta { display: flex; align-items: center; gap: 8px; margin-top: 5px; color: var(--muted); font-size: 10px; }
+    .tag { padding: 4px 8px; border-radius: 30px; background: var(--green-light); color: #45624e; font-size: 10px; white-space: nowrap; }
+    .tag.study { background: var(--lavender); color: var(--lavender-ink); }
+    .tag.personal { background: var(--pink); color: var(--pink-ink); }
+    .delete-task { width: 28px; height: 28px; border: 0; border-radius: 8px; background: transparent; color: #a3aaa4; cursor: pointer; font-size: 17px; opacity: 0; }
+    .task-row:hover .delete-task, .delete-task:focus-visible { opacity: 1; }
+    .delete-task:hover { background: #f7e9e5; color: var(--pink-ink); }
+    .empty-state { padding: 19px 10px; color: var(--muted); font-size: 13px; text-align: center; }
+
+    .add-task-form { display: grid; grid-template-columns: minmax(0, 1fr) 120px auto; gap: 8px; margin-top: 15px; }
+    .add-task-form input, .add-task-form select { min-width: 0; height: 39px; padding: 0 11px; border: 1px solid var(--line); border-radius: 10px; outline: none; background: #fffefa; color: var(--ink); font-size: 12px; }
+    .add-task-form input:focus, .add-task-form select:focus { border-color: #8aa093; box-shadow: 0 0 0 3px rgba(38,72,61,.08); }
+    .add-task-form button { padding: 0 15px; border: 0; border-radius: 10px; background: var(--green); color: white; cursor: pointer; font-size: 12px; font-weight: 600; }
+    .add-task-form button:hover { background: #1b392f; }
+
+    .week-card { padding: 22px 23px; }
+    .week-title { margin: 0; font-family: Georgia, serif; font-size: 20px; font-weight: 400; }
+    .week-title span { margin-left: 5px; color: var(--muted); font-family: "Segoe UI", sans-serif; font-size: 11px; }
+    .week-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-top: 18px; }
+    .day { display: grid; justify-items: center; gap: 8px; padding: 8px 0; border-radius: 12px; color: var(--muted); font-size: 10px; }
+    .day-number { display: grid; width: 31px; height: 31px; place-items: center; border-radius: 50%; color: var(--ink); font-size: 12px; }
+    .day.today .day-number { background: var(--green); color: white; }
+    .day.today { color: var(--green); font-weight: 700; }
+    .week-caption { margin: 8px 0 0; color: var(--muted); font-size: 11px; text-align: center; }
+
+    .habit-card { padding: 23px; }
+    .habit-list { display: grid; gap: 9px; }
+    .habit-row { display: flex; align-items: center; gap: 11px; padding: 10px; border: 1px solid #e8e8e5; border-radius: 5px; }
+    .habit-emoji { font-size: 17px; }
+    .habit-name { flex: 1; font-size: 12px; }
+    .habit-toggle { width: 25px; height: 25px; border: 1.5px solid #d6d9d1; border-radius: 8px; background: transparent; color: white; cursor: pointer; }
+    .habit-toggle.checked { border-color: var(--green); background: var(--green); }
+    .habit-progress { display: flex; justify-content: space-between; margin-top: 15px; color: var(--muted); font-size: 11px; }
+    .progress-track { height: 6px; margin-top: 8px; overflow: hidden; border-radius: 10px; background: #edf0e9; }
+    .progress-fill { width: 0; height: 100%; border-radius: inherit; background: #76927a; transition: width .2s ease; }
+
+    .note-card { position: relative; overflow: hidden; padding: 23px; background: #f2e9d8; }
+    .note-card::after { position: absolute; right: 10px; bottom: -18px; color: rgba(148,119,72,.12); content: "✳"; font-size: 88px; line-height: 1; }
+    .note-label { margin: 0; color: #8b7854; font-size: 10px; letter-spacing: 1.3px; text-transform: uppercase; }
+    .note-quote { position: relative; z-index: 1; margin: 13px 0 0; color: #514a3d; font-family: Georgia, serif; font-size: 18px; line-height: 1.45; }
+    .note-signature { margin: 13px 0 0; color: #8b7854; font-size: 11px; }
+    footer { display: flex; justify-content: center; margin-top: 28px; color: #969d95; font-size: 11px; }
+    footer span { color: #ad746b; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; clip-path: inset(50%); }
+
+    @media (max-width: 900px) {
+      .app { padding: 25px 24px; }
+      .topbar { margin: -25px -24px 27px; padding: 0 24px; }
+      .layout { grid-template-columns: minmax(0, 1fr) 275px; gap: 15px; }
+      .main-column, .side-column { gap: 15px; }
+      .section-card { padding: 20px; }
+      .welcome-card { padding: 25px; }
+    }
+    @media (max-width: 700px) {
+      .app { padding: 19px 16px 25px; }
+      .topbar { flex-wrap: wrap; margin: -19px -16px 26px; padding: 12px 16px 0; }
+      .site-nav { width: 100%; min-height: 40px; justify-content: space-between; gap: 12px; border-top: 1px solid var(--line); }
+      .site-nav a { font-size: 10px; }
+      .date-label { display: none; }
+      .intro { display: block; margin-bottom: 20px; }
+      .intro-note { margin-top: 10px; }
+      .layout { grid-template-columns: 1fr; }
+      .side-column { grid-template-columns: 1fr; }
+      .welcome-card { min-height: 142px; padding: 23px 21px; }
+      .welcome-card h2 { font-size: 25px; }
+      .sun-art { margin-right: 12px; font-size: 42px; }
+      .stats { gap: 8px; }
+      .stat-card { min-height: 83px; gap: 9px; padding: 12px 9px; }
+      .stat-icon { width: 34px; height: 34px; border-radius: 11px; font-size: 16px; }
+      .stat-number { font-size: 21px; }
+      .stat-caption { font-size: 10px; }
+      .add-task-form { grid-template-columns: 1fr 105px; }
+      .add-task-form input { grid-column: 1 / -1; }
+      .add-task-form button { min-height: 39px; }
+      .delete-task { opacity: 1; }
+      footer { text-align: center; }
+    }
+    @media (max-width: 370px) {
+      .stat-card { display: block; }
+      .stat-icon { margin-bottom: 8px; }
+      .section-card { padding: 17px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app" id="top">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">GK</div>
+        <div>
+          <div class="brand-name">Little Wins</div>
+          <div class="brand-tag">Gloria's Strathmore planner</div>
+        </div>
+      </div>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="#top">My day</a>
+        <a href="#tasks-section">My tasks</a>
+        <a href="#habits-section">Wellbeing</a>
+        <a href="#week-section">This week</a>
+      </nav>
+      <div class="topbar-right">
+        <div class="date-label" id="today-label"></div>
+        <div class="avatar" aria-label="Gloria Kyla">GK</div>
+      </div>
+    </header>
+
+    <main>
+      <section class="intro" aria-label="Welcome">
+        <div>
+          <p class="eyebrow">A space made just for you</p>
+          <h1>Hi, Gloria <span>♡</span></h1>
+        </div>
+        <p class="intro-note">A little space for your Strathmore days, your plans, and all the small things that make your days yours.</p>
+      </section>
+
+      <div class="layout">
+        <div class="main-column">
+          <section class="card welcome-card">
+            <div>
+              <p class="eyebrow" id="greeting">A fresh new day</p>
+              <h2>A little progress adds up.</h2>
+              <p>Your Strathmore days, made a little more yours.</p>
+            </div>
+            <div class="sun-art" aria-hidden="true">✳</div>
+          </section>
+
+          <section class="stats" aria-label="Your progress">
+            <article class="card stat-card">
+              <div class="stat-icon green" aria-hidden="true">✓</div>
+              <div><div class="stat-number" id="tasks-done">0</div><div class="stat-caption">things done</div></div>
+            </article>
+            <article class="card stat-card">
+              <div class="stat-icon pink" aria-hidden="true">♡</div>
+              <div><div class="stat-number" id="tasks-left">0</div><div class="stat-caption">still to do</div></div>
+            </article>
+            <article class="card stat-card">
+              <div class="stat-icon yellow" aria-hidden="true">✳</div>
+              <div><div class="stat-number" id="habits-done">0/4</div><div class="stat-caption">habits checked</div></div>
+            </article>
+          </section>
+
+          <section class="card section-card" id="tasks-section" aria-labelledby="tasks-heading">
+            <div class="section-heading">
+              <div>
+                <h2 id="tasks-heading">Today's little list</h2>
+                <p class="section-subtitle">Every big thing starts with one small step.</p>
+              </div>
+              <button class="text-button" id="clear-completed" type="button">Clear done</button>
+            </div>
+            <div class="task-list" id="task-list" aria-live="polite"></div>
+            <form class="add-task-form" id="add-task-form">
+              <label class="sr-only" for="task-input">Add a task</label>
+              <input id="task-input" name="task" type="text" maxlength="90" placeholder="Add something to your list..." required>
+              <label class="sr-only" for="task-category">Choose a category</label>
+              <select id="task-category" name="category" aria-label="Task category">
+                <option value="Study">Study</option>
+                <option value="Personal">Personal</option>
+                <option value="Wellbeing">Wellbeing</option>
+              </select>
+              <button type="submit">+ Add task</button>
+            </form>
+          </section>
+
+          <section class="card week-card" id="week-section" aria-labelledby="week-heading">
+            <h2 class="week-title" id="week-heading">This week <span id="month-label"></span></h2>
+            <div class="week-days" id="week-days" aria-label="This week"></div>
+            <p class="week-caption">A new week is a fresh little beginning.</p>
+          </section>
+        </div>
+
+        <aside class="side-column" aria-label="Daily inspiration and habits">
+          <section class="card habit-card" id="habits-section" aria-labelledby="habits-heading">
+            <div class="section-heading">
+              <div>
+                <h2 id="habits-heading">A little self-care</h2>
+                <p class="section-subtitle">Small rituals, just for you.</p>
+              </div>
+            </div>
+            <div class="habit-list" id="habit-list"></div>
+            <div class="habit-progress">
+              <span>Your daily glow</span>
+              <span id="habit-count">0 of 4</span>
+            </div>
+            <div class="progress-track" role="progressbar" aria-label="Daily habit progress" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0">
+              <div class="progress-fill" id="progress-fill"></div>
+            </div>
+          </section>
+
+          <section class="card note-card">
+            <p class="note-label">A note for you</p>
+            <blockquote class="note-quote">“You don't have to have it all figured out to be doing beautifully.”</blockquote>
+            <p class="note-signature">A little reminder, with love</p>
+          </section>
+        </aside>
+      </div>
+    </main>
+
+    <footer>Created with <span>&nbsp;♥&nbsp;</span> by you, for Gloria Kyla.</footer>
+  </div>
+
+  <script>
+    (() => {
+      const STORAGE_KEY = "little-wins-gloria-v1";
+      const habits = [
+        { id: "water", label: "Drink some water", icon: "💧" },
+        { id: "move", label: "Stretch or move", icon: "🌿" },
+        { id: "rest", label: "Take a real break", icon: "☁️" },
+        { id: "journal", label: "Write one good thing", icon: "✍️" }
+      ];
+
+      const today = new Date();
+      const dateKey = [
+        today.getFullYear(),
+        String(today.getMonth() + 1).padStart(2, "0"),
+        String(today.getDate()).padStart(2, "0")
+      ].join("-");
+      const defaultTasks = [
+        { id: "starter-4", title: "Alvine", category: "Personal", done: false },
+        { id: "starter-1", title: "Take a moment to plan the day", category: "Personal", done: false },
+        { id: "starter-2", title: "Spend a little time on your studies", category: "Study", done: false },
+        { id: "starter-3", title: "Do something kind for yourself", category: "Wellbeing", done: false }
+      ];
+
+      function loadState() {
+        try {
+          const saved = localStorage.getItem(STORAGE_KEY);
+          if (!saved) return { tasks: defaultTasks, habitDate: dateKey, checkedHabits: [] };
+          const state = JSON.parse(saved);
+          return {
+            tasks: Array.isArray(state.tasks) ? state.tasks : defaultTasks,
+            habitDate: dateKey,
+            checkedHabits: state.habitDate === dateKey && Array.isArray(state.checkedHabits) ? state.checkedHabits : []
+          };
+        } catch (error) {
+          console.error("Could not load your saved planner data:", error);
+          return { tasks: defaultTasks, habitDate: dateKey, checkedHabits: [] };
+        }
+      }
+
+      let state = loadState();
+      const taskList = document.getElementById("task-list");
+      const habitList = document.getElementById("habit-list");
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (error) {
+          console.error("Could not save your planner data:", error);
+        }
+      }
+
+      function categoryClass(category) {
+        if (category === "Study") return "study";
+        if (category === "Personal") return "personal";
+        return "";
+      }
+
+      function renderTasks() {
+        taskList.replaceChildren();
+        if (state.tasks.length === 0) {
+          const empty = document.createElement("div");
+          empty.className = "empty-state";
+          empty.textContent = "Your list is clear. Enjoy a little breathing room ✨";
+          taskList.append(empty);
+        }
+
+        state.tasks.forEach((task) => {
+          const row = document.createElement("div");
+          row.className = `task-row${task.done ? " completed" : ""}`;
+
+          const check = document.createElement("button");
+          check.className = "task-check";
+          check.type = "button";
+          check.setAttribute("aria-label", `${task.done ? "Mark incomplete" : "Mark complete"}: ${task.title}`);
+          check.setAttribute("aria-pressed", String(task.done));
+          check.textContent = task.done ? "✓" : "";
+          check.addEventListener("click", () => {
+            task.done = !task.done;
+            saveState();
+            render();
+          });
+
+          const copy = document.createElement("div");
+          copy.className = "task-copy";
+          const title = document.createElement("div");
+          title.className = "task-title";
+          title.textContent = task.title;
+          const meta = document.createElement("div");
+          meta.className = "task-meta";
+          const tag = document.createElement("span");
+          tag.className = `tag ${categoryClass(task.category)}`;
+          tag.textContent = task.category;
+          meta.append(tag);
+          copy.append(title, meta);
+
+          const remove = document.createElement("button");
+          remove.className = "delete-task";
+          remove.type = "button";
+          remove.setAttribute("aria-label", `Remove task: ${task.title}`);
+          remove.textContent = "×";
+          remove.addEventListener("click", () => {
+            state.tasks = state.tasks.filter((item) => item.id !== task.id);
+            saveState();
+            render();
+          });
+
+          row.append(check, copy, remove);
+          taskList.append(row);
+        });
+
+        const done = state.tasks.filter((task) => task.done).length;
+        document.getElementById("tasks-done").textContent = done;
+        document.getElementById("tasks-left").textContent = state.tasks.length - done;
+      }
+
+      function renderHabits() {
+        habitList.replaceChildren();
+        habits.forEach((habit) => {
+          const row = document.createElement("div");
+          row.className = "habit-row";
+          const icon = document.createElement("span");
+          icon.className = "habit-emoji";
+          icon.setAttribute("aria-hidden", "true");
+          icon.textContent = habit.icon;
+          const name = document.createElement("span");
+          name.className = "habit-name";
+          name.textContent = habit.label;
+          const toggle = document.createElement("button");
+          const checked = state.checkedHabits.includes(habit.id);
+          toggle.className = `habit-toggle${checked ? " checked" : ""}`;
+          toggle.type = "button";
+          toggle.textContent = checked ? "✓" : "";
+          toggle.setAttribute("aria-label", `${checked ? "Uncheck" : "Check"} ${habit.label}`);
+          toggle.setAttribute("aria-pressed", String(checked));
+          toggle.addEventListener("click", () => {
+            state.checkedHabits = checked
+              ? state.checkedHabits.filter((id) => id !== habit.id)
+              : [...state.checkedHabits, habit.id];
+            saveState();
+            render();
+          });
+          row.append(icon, name, toggle);
+          habitList.append(row);
+        });
+
+        const count = state.checkedHabits.length;
+        document.getElementById("habits-done").textContent = `${count}/${habits.length}`;
+        document.getElementById("habit-count").textContent = `${count} of ${habits.length}`;
+        document.getElementById("progress-fill").style.width = `${count / habits.length * 100}%`;
+        document.querySelector('[role="progressbar"]').setAttribute("aria-valuenow", count);
+      }
+
+      function renderWeek() {
+        const start = new Date(today);
+        const mondayOffset = (today.getDay() + 6) % 7;
+        start.setDate(today.getDate() - mondayOffset);
+        document.getElementById("month-label").textContent = today.toLocaleDateString(undefined, { month: "long", year: "numeric" });
+        const days = document.getElementById("week-days");
+        days.replaceChildren();
+        for (let index = 0; index < 7; index += 1) {
+          const date = new Date(start);
+          date.setDate(start.getDate() + index);
+          const item = document.createElement("div");
+          item.className = `day${dateKey === [date.getFullYear(), String(date.getMonth() + 1).padStart(2, "0"), String(date.getDate()).padStart(2, "0")].join("-") ? " today" : ""}`;
+          const label = document.createElement("span");
+          label.textContent = date.toLocaleDateString(undefined, { weekday: "short" });
+          const number = document.createElement("span");
+          number.className = "day-number";
+          number.textContent = date.getDate();
+          item.append(label, number);
+          days.append(item);
+        }
+      }
+
+      function render() {
+        renderTasks();
+        renderHabits();
+      }
+
+      document.getElementById("today-label").textContent = today.toLocaleDateString(undefined, {
+        weekday: "long", month: "long", day: "numeric"
+      });
+      const hour = today.getHours();
+      document.getElementById("greeting").textContent = hour < 12 ? "A lovely morning to you" : hour < 18 ? "Hope your day's going gently" : "A soft landing for your evening";
+      renderWeek();
+      render();
+
+      document.getElementById("add-task-form").addEventListener("submit", (event) => {
+        event.preventDefault();
+        const input = document.getElementById("task-input");
+        const title = input.value.trim();
+        if (!title) {
+          input.focus();
+          return;
+        }
+        state.tasks.unshift({
+          id: `task-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+          title,
+          category: document.getElementById("task-category").value,
+          done: false
+        });
+        saveState();
+        render();
+        input.value = "";
+        input.focus();
+      });
+
+      document.getElementById("clear-completed").addEventListener("click", () => {
+        state.tasks = state.tasks.filter((task) => !task.done);
+        saveState();
+        render();
+      });
+    })();
+  </script>
+</body>
+</html>
