@@ -1,30 +1,7 @@
-# Name-only chat setup
+# Chat
 
-The chat stores messages in Supabase so they appear on both devices while the site is open. The selected display name is saved in that browser.
+The Chat shortcut in the top bar opens a WhatsApp-inspired message panel. No account, password, or service setup is needed.
 
-## Important privacy note
+Messages are saved in the current browser's local storage. They stay on that browser and device; they do not sync to Gloria's phone or another computer. Anyone who uses the same browser profile can see the saved conversation. The sender selector lets you label a message as Alvine or Kyla, but it does not verify who is using the site.
 
-This version has no password or identity check. **Anyone with the public website link can read the chat and send messages as either Alvine or Kyla.** Do not use it for private information. A name-only sign-in cannot restrict access to just two people.
-
-## 1. Create a Supabase project
-
-Create a project at [supabase.com](https://supabase.com/). In **Project Settings → API**, copy the **Project URL** and the **publishable key** (or legacy `anon` public key).
-
-## 2. Connect the website
-
-Put those values into `chat-config.js`:
-
-```js
-window.LITTLE_WINS_CHAT_CONFIG = {
-  supabaseUrl: "https://your-project.supabase.co",
-  supabaseAnonKey: "your-publishable-or-anon-public-key"
-};
-```
-
-## 3. Create the chat table
-
-Run `chat-schema.sql` in the Supabase **SQL Editor**. It enables public read/write access for the chat and allows the two display names `Alvine` and `Kyla`. This is necessary for name-only access and is not private.
-
-Commit and push `chat-config.js` to publish the connection. When both people open the site, they can enter their display name, send a message, or send a message marked as a surprise. In-app alerts arrive while the site is open and connected; push notifications while it is closed are not enabled.
-
-The publishable/anon key is intended for browser apps. Never put a `service_role` or secret key in this website.
+Messages in another open tab of the same browser update automatically. For a real conversation between separate devices, use a messaging service such as WhatsApp; this local chat does not send messages over the internet.

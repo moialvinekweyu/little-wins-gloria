@@ -65,6 +65,9 @@
     .site-nav a { display: inline-flex; align-items: center; border-bottom: 2px solid transparent; color: #53534f; font-size: 11px; font-weight: 650; letter-spacing: .6px; text-decoration: none; text-transform: uppercase; white-space: nowrap; }
     .site-nav a:hover, .site-nav a:focus-visible { border-bottom-color: var(--green); color: var(--green); }
     .topbar-right { display: flex; align-items: center; gap: 18px; }
+    .chat-shortcut { display: inline-flex; min-height: 36px; align-items: center; gap: 7px; padding: 0 14px; border-radius: 20px; background: #075e54; color: #fff; font-size: 12px; font-weight: 650; text-decoration: none; }
+    .chat-shortcut:hover, .chat-shortcut:focus-visible { background: #064c44; color: #fff; }
+    .chat-shortcut:focus-visible { outline: 3px solid #9dbdb5; outline-offset: 3px; }
     .date-label { color: var(--muted); font-size: 13px; }
     .avatar {
       display: grid;
@@ -226,42 +229,41 @@
     .dialog-note { margin: 12px 0 21px; color: var(--muted); font-size: 13px; }
     .dialog-done { min-width: 130px; }
     @keyframes heart-glow { from { opacity: .65; transform: scale(.98); } to { opacity: 1; transform: scale(1.05); } }
-    .chat-card { scroll-margin-top: 20px; }
-    .chat-notice { display: flex; align-items: flex-start; gap: 12px; padding: 16px; border: 1px solid #e8e8e5; border-left: 3px solid var(--green); border-radius: 4px; background: #fcfbf9; }
-    .chat-notice p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.65; }
-    .chat-notice a { display: inline-block; margin-top: 8px; color: var(--green); font-size: 12px; font-weight: 650; }
-    .chat-app[hidden], .chat-auth-panel[hidden], .chat-inbox[hidden] { display: none; }
-    .chat-status { min-height: 20px; margin: 0 0 12px; color: var(--muted); font-size: 12px; }
-    .chat-status.error { color: #9c2525; }
-    .chat-status.success { color: #356448; }
-    .chat-public-warning { margin-bottom: 12px; padding: 11px 13px; border-left: 3px solid #b1771c; border-radius: 3px; background: #fff8e9; color: #70551f; font-size: 11px; line-height: 1.55; }
-    .chat-name-form { display: grid; max-width: 420px; gap: 10px; }
-    .chat-name-field { display: grid; gap: 6px; color: var(--muted); font-size: 11px; }
-    .chat-name-form input, .chat-compose { width: 100%; padding: 11px 12px; border: 1px solid var(--line); border-radius: 4px; outline: none; background: #fff; color: var(--ink); font-size: 13px; }
-    .chat-name-form input:focus, .chat-compose:focus { border-color: var(--green); box-shadow: 0 0 0 3px rgba(140, 21, 21, .08); }
-    .chat-name-actions, .chat-send-actions, .chat-account { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-    .chat-secondary-button { min-height: 38px; padding: 0 13px; border: 1px solid var(--line); border-radius: 4px; background: #fff; color: var(--ink); cursor: pointer; font-size: 12px; }
-    .chat-secondary-button:hover { border-color: var(--green); color: var(--green); }
-    .chat-name-note { margin: 4px 0 0; color: var(--muted); font-size: 11px; line-height: 1.5; }
-    .chat-inbox { display: grid; gap: 12px; }
-    .chat-account { padding: 10px 12px; border: 1px solid var(--line); border-radius: 4px; background: #faf9f7; }
-    .chat-account-name { color: var(--ink); font-size: 12px; font-weight: 650; }
-    .chat-message-list { display: grid; max-height: 430px; min-height: 190px; align-content: start; gap: 10px; overflow-y: auto; padding: 14px; border: 1px solid var(--line); border-radius: 4px; background: #fbfaf8; }
-    .chat-empty { align-self: center; padding: 24px 8px; color: var(--muted); font-size: 12px; text-align: center; }
+    .chat-card { overflow: hidden; padding: 0; scroll-margin-top: 20px; }
+    .chat-section-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 22px 24px 15px; }
+    .chat-section-heading h2 { margin: 0; font-family: Georgia, serif; font-size: 20px; font-weight: 400; }
+    .chat-section-heading p { margin: 5px 0 0; color: var(--muted); font-size: 12px; }
+    .chat-local-badge { flex: 0 0 auto; padding: 6px 10px; border-radius: 20px; background: #e7f2ef; color: #075e54; font-size: 10px; font-weight: 700; }
+    .chat-local-warning { margin: 0 24px 14px; padding: 10px 12px; border-left: 3px solid #b1771c; border-radius: 3px; background: #fff8e9; color: #70551f; font-size: 11px; line-height: 1.5; }
+    .chat-panel { margin: 0 24px 24px; overflow: hidden; border: 1px solid #d5ded9; border-radius: 8px; background: #f0f2ed; }
+    .chat-panel-head { display: flex; align-items: center; gap: 11px; padding: 13px 16px; background: #075e54; color: #fff; }
+    .chat-panel-avatar { display: grid; width: 40px; height: 40px; flex: 0 0 auto; place-items: center; border-radius: 50%; background: #d9e8df; color: #075e54; font-family: Georgia, serif; font-weight: 700; }
+    .chat-panel-title { font-size: 13px; font-weight: 700; }
+    .chat-panel-subtitle { margin-top: 3px; color: #d4e4df; font-size: 10px; }
+    .chat-message-list { display: flex; max-height: 390px; min-height: 225px; flex-direction: column; gap: 9px; overflow-y: auto; padding: 16px; background-color: #e9e5dc; background-image: radial-gradient(rgba(7, 94, 84, .045) .7px, transparent .7px); background-size: 14px 14px; }
+    .chat-empty { align-self: center; max-width: 280px; margin: auto; padding: 15px; border-radius: 9px; background: #fffdf6; color: #68716e; font-size: 12px; line-height: 1.55; text-align: center; }
     .chat-message { display: flex; }
     .chat-message.mine { justify-content: flex-end; }
-    .chat-bubble { max-width: min(80%, 520px); padding: 10px 12px; border: 1px solid #e7e5df; border-radius: 8px 8px 8px 2px; background: #fff; }
-    .chat-message.mine .chat-bubble { border-color: #e8c9c7; border-radius: 8px 8px 2px 8px; background: #fbefed; }
+    .chat-bubble { max-width: min(82%, 520px); padding: 8px 10px 6px; border: 1px solid #e4e6df; border-radius: 9px 9px 9px 2px; background: #fff; box-shadow: 0 1px 1px rgba(0, 0, 0, .04); }
+    .chat-message.mine .chat-bubble { border-color: #cce5c5; border-radius: 9px 9px 2px 9px; background: #d9fdd3; }
     .chat-message.surprise .chat-bubble { border-color: #dfc77d; background: #fff9e8; }
-    .chat-message.mine.surprise .chat-bubble { border-color: #dfb1a9; background: #fff0ed; }
-    .chat-message-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 5px; color: var(--muted); font-size: 10px; }
-    .chat-message-sender { color: var(--ink); font-weight: 700; }
-    .chat-surprise-label { color: #8a6413; font-size: 9px; font-weight: 700; letter-spacing: .7px; text-transform: uppercase; }
-    .chat-message-body { overflow-wrap: anywhere; color: var(--ink); font-size: 13px; line-height: 1.55; white-space: pre-wrap; }
-    .chat-compose { min-height: 78px; resize: vertical; }
-    .chat-send-actions { justify-content: flex-end; flex-wrap: wrap; }
-    .chat-surprise-button { border: 1px solid #dfc77d; background: #fff9e8; color: #785b1e; }
-    .chat-toast { position: fixed; right: 20px; bottom: 20px; z-index: 20; width: min(390px, calc(100vw - 32px)); padding: 14px 16px; border-left: 4px solid #e6c66e; border-radius: 4px; background: var(--ink); color: #fff; font-size: 13px; line-height: 1.5; box-shadow: 0 10px 32px rgba(0, 0, 0, .2); }
+    .chat-message.mine.surprise .chat-bubble { border-color: #c8dcae; background: #e9f8d7; }
+    .chat-message-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 3px; color: #68716e; font-size: 10px; }
+    .chat-message.mine .chat-message-meta { justify-content: flex-end; }
+    .chat-message-sender { color: #075e54; font-weight: 700; }
+    .chat-surprise-label { color: #8a6413; font-size: 9px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; }
+    .chat-message-body { overflow-wrap: anywhere; color: #252a28; font-size: 13px; line-height: 1.5; white-space: pre-wrap; }
+    .chat-composer { display: grid; grid-template-columns: auto minmax(0, 1fr) 40px 40px; align-items: end; gap: 8px; padding: 11px; border-top: 1px solid #d5ded9; background: #f7f8f5; }
+    .chat-composer select { min-height: 42px; max-width: 95px; padding: 0 8px; border: 1px solid #d1d8d3; border-radius: 20px; background: #fff; color: #3b4641; font-size: 11px; }
+    .chat-compose { width: 100%; min-height: 42px; max-height: 120px; padding: 10px 13px; border: 1px solid #d1d8d3; border-radius: 21px; outline: none; background: #fff; color: var(--ink); font-size: 13px; resize: vertical; }
+    .chat-compose:focus, .chat-composer select:focus { border-color: #128c7e; box-shadow: 0 0 0 3px rgba(18, 140, 126, .12); }
+    .chat-send-button { display: grid; width: 40px; height: 40px; place-items: center; border: 0; border-radius: 50%; background: #128c7e; color: #fff; cursor: pointer; font-size: 17px; }
+    .chat-send-button:hover { background: #075e54; }
+    .chat-send-button:focus-visible, .chat-composer select:focus-visible { outline: 3px solid #9dbdb5; outline-offset: 2px; }
+    .chat-send-button:disabled { cursor: not-allowed; opacity: .6; }
+    .chat-status { min-height: 18px; margin: 0; padding: 0 14px 10px; color: #68716e; background: #f7f8f5; font-size: 10px; }
+    .chat-status.error { color: #9c2525; }
+    .chat-toast { position: fixed; right: 20px; bottom: 20px; z-index: 20; width: min(390px, calc(100vw - 32px)); padding: 14px 16px; border-left: 4px solid #74c69d; border-radius: 8px; background: #075e54; color: #fff; font-size: 13px; line-height: 1.5; box-shadow: 0 10px 32px rgba(0, 0, 0, .2); }
     .chat-toast[hidden] { display: none; }
     footer { display: flex; justify-content: center; margin-top: 28px; color: #969d95; font-size: 11px; }
     footer span { color: #ad746b; }
@@ -298,6 +300,16 @@
       .add-task-form input { grid-column: 1 / -1; }
       .add-task-form button { min-height: 39px; }
       .delete-task { opacity: 1; }
+      .chat-section-heading { padding: 18px 14px 12px; }
+      .chat-local-badge { font-size: 9px; }
+      .chat-local-warning { margin: 0 14px 12px; }
+      .chat-panel { margin: 0 14px 14px; }
+      .chat-message-list { min-height: 220px; padding: 12px; }
+      .chat-composer { grid-template-columns: minmax(0, 1fr) 36px 36px; gap: 7px; padding: 9px; }
+      .chat-composer select { grid-column: 1 / -1; width: 100%; max-width: none; min-height: 35px; }
+      .chat-compose { grid-column: 1; min-height: 40px; }
+      .chat-send-button { width: 36px; height: 36px; }
+      .chat-status { padding: 0 11px 9px; }
       footer { text-align: center; }
     }
     @media (max-width: 370px) {
@@ -321,11 +333,12 @@
         <a href="#top">My day</a>
         <a href="#tasks-section">My tasks</a>
         <a href="#history-section">History</a>
-        <a href="#messages-section">Messages</a>
+        <a href="#messages-section">Chat</a>
         <a href="#habits-section">Wellbeing</a>
         <a href="#week-section">This week</a>
       </nav>
       <div class="topbar-right">
+        <a class="chat-shortcut" href="#messages-section"><span aria-hidden="true">✉</span> Chat</a>
         <div class="date-label" id="today-label"></div>
         <div class="avatar" aria-label="Gloria Kyla">GK</div>
       </div>
@@ -399,50 +412,36 @@
             <div class="history-list" id="history-list" aria-live="polite"></div>
           </section>
 
-          <section class="card section-card chat-card" id="messages-section" aria-labelledby="messages-heading">
-            <div class="section-heading">
+          <section class="card chat-card" id="messages-section" aria-labelledby="messages-heading">
+            <div class="chat-section-heading">
               <div>
-                <h2 id="messages-heading">A little chat</h2>
-                <p class="section-subtitle">Send a message or brighten someone's day with a surprise.</p>
+                <h2 id="messages-heading">Chat with Gloria</h2>
+                <p>A little WhatsApp-style space for messages and surprises.</p>
               </div>
+              <span class="chat-local-badge">This device only</span>
             </div>
-            <div class="chat-notice" id="chat-not-configured" role="status">
-              <div aria-hidden="true">💌</div>
-              <div>
-                <p>Connect a Supabase project to share messages across devices. Name-only access is public: anyone with this link can read messages and post as Alvine or Kyla. Don't send private information.</p>
-                <a href="CHAT_SETUP.md">See the chat setup steps</a>
-              </div>
-            </div>
-            <div class="chat-app" id="chat-app" hidden>
-              <p class="chat-status" id="chat-status" role="status" aria-live="polite"></p>
-              <div class="chat-public-warning" role="note">Public name-only chat: anyone with the website link can read messages and choose either name. Don't share passwords, addresses, or other private details.</div>
-              <div class="chat-auth-panel" id="chat-auth-panel">
-                <form class="chat-name-form" id="chat-name-form">
-                  <label class="chat-name-field" for="chat-name-input">
-                    Choose your name
-                    <input id="chat-name-input" name="name" type="text" maxlength="30" autocomplete="nickname" placeholder="Alvine or Kyla" required>
-                  </label>
-                  <div class="chat-name-actions">
-                    <button class="surprise-button" type="submit">Enter chat</button>
-                  </div>
-                </form>
-                <p class="chat-name-note">Enter Alvine or Kyla. No password is required, so this is not identity-verified.</p>
-              </div>
-              <div class="chat-inbox" id="chat-inbox" hidden>
-                <div class="chat-account">
-                  <span class="chat-account-name" id="chat-account-name"></span>
-                  <button class="chat-secondary-button" id="chat-change-name" type="button">Change name</button>
+            <p class="chat-local-warning" role="note"><strong>Saved on this device only.</strong> Messages won't show up on Gloria's phone. This chat works offline and needs no account or setup.</p>
+            <div class="chat-panel">
+              <div class="chat-panel-head">
+                <div class="chat-panel-avatar" aria-hidden="true">GK</div>
+                <div>
+                  <div class="chat-panel-title">Gloria Kyla</div>
+                  <div class="chat-panel-subtitle">Little Wins chat · saved here</div>
                 </div>
-                <div class="chat-message-list" id="chat-message-list" role="log" aria-label="Chat messages" aria-live="polite"></div>
-                <form id="chat-message-form">
-                  <label class="sr-only" for="chat-compose">Write a message</label>
-                  <textarea class="chat-compose" id="chat-compose" maxlength="1000" placeholder="Write a message or a little surprise..." required></textarea>
-                  <div class="chat-send-actions">
-                    <button class="chat-secondary-button chat-surprise-button" id="chat-send-surprise" type="button">Send as a surprise ✨</button>
-                    <button class="surprise-button" id="chat-send-message" type="submit">Send message</button>
-                  </div>
-                </form>
               </div>
+              <div class="chat-message-list" id="chat-message-list" role="log" aria-label="Chat messages" aria-live="polite" aria-relevant="additions"></div>
+              <form class="chat-composer" id="chat-message-form">
+                <label class="sr-only" for="chat-sender">Send messages as</label>
+                <select id="chat-sender" name="sender" aria-label="Send messages as">
+                  <option value="Alvine">Alvine</option>
+                  <option value="Kyla">Kyla</option>
+                </select>
+                <label class="sr-only" for="chat-compose">Write a message</label>
+                <textarea class="chat-compose" id="chat-compose" name="message" rows="1" maxlength="1000" placeholder="Type a message..." required></textarea>
+                <button class="chat-send-button" id="chat-send-surprise" type="button" aria-label="Send as a surprise" title="Send a surprise">✧</button>
+                <button class="chat-send-button" id="chat-send-message" type="submit" aria-label="Send message" title="Send message">➤</button>
+              </form>
+              <p class="chat-status" id="chat-status" role="status" aria-live="polite">Choose a sender, type a message, and press Enter to send.</p>
             </div>
           </section>
 
@@ -827,7 +826,6 @@
       document.getElementById("surprise-done").addEventListener("click", () => surpriseDialog.close());
     })();
   </script>
-  <script src="chat-config.js"></script>
   <script src="chat.js"></script>
 </body>
 </html>
